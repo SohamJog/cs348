@@ -1,0 +1,38 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+    provider = "prisma-client-js"
+}
+
+datasource db {
+    provider = "postgresql"
+    url      = env("DATABASE_URL")
+}
+model Course {
+  id          String       @id @default(cuid())
+  name        String       @unique
+  officeHours OfficeHour[]
+}
+
+model Room {
+  id          String       @id @default(cuid())
+  name        String       @unique
+  officeHours OfficeHour[]
+}
+
+model OfficeHour {
+  id        String   @id @default(cuid())
+  start     DateTime
+  end       DateTime
+  courseId  String
+  roomId    String
+  notes     String?  @db.Text
+
+  course    Course   @relation(fields: [courseId], references: [id])
+  room      Room     @relation(fields: [roomId], references: [id])
+
+  @@index([courseId])
+  @@index([roomId])
+  @@index([start])
+}
